@@ -5,7 +5,7 @@ Outputs in <workdir>:
   big.png            all pages stitched vertically (same width)
   offs.json          [y_offset, height] per page
   cands.json         bubble candidates: id, box [x0,y0,x1,y1], page
-  review/pages_NNN.jpg  3 fixed-height segments side by side, labelled '#page yOFFSET'
+  review/overview_NN.jpg  low-res strips, labelled '#page yOFFSET', to spot text outside bubbles
   review/bubbles_NN.jpg  bubble crops labelled "id (pPAGE)"
 """
 import sys, os, glob
@@ -78,20 +78,22 @@ def sheets(wd, ims, offs, cands):
         os.remove(f)
     f40 = ImageFont.load_default(size=36)
     big = Image.open(os.path.join(wd, 'big.png'))
-    W = big.width; seg = int(W * 1.6)
-    # split the whole chapter into fixed-height segments so long webtoon pages stay readable
+    W = big.width; seg = int(W * 3.2)
+    # low-res overview: 8 tall segments per sheet. Dialogue is NOT meant to be read here (that is
+    # what the bubble sheets are for); it is only for spotting big text outside bubbles.
     segs = []
     for p, (o, h) in enumerate(offs, 1):
         for y in range(0, h, seg):
-            segs.append((p, y, big.crop((0, o + y, W, o + min(h, y + seg)))))
-    for k in range(0, len(segs), 3):
-        grp = segs[k:k + 3]
-        c = Image.new('RGB', (W * len(grp) + 20 * (len(grp) - 1), seg + 44), 'white')
+            im = big.crop((0, o + y, W, o + min(h, y + seg)))
+            segs.append((p, y, im.resize((W // 2, im.height // 2))))
+    for k in range(0, len(segs), 8):
+        grp = segs[k:k + 8]; w2 = W // 2
+        c = Image.new('RGB', (w2 * len(grp) + 12 * (len(grp) - 1), seg // 2 + 44), 'white')
         d = ImageDraw.Draw(c); x = 0
         for p, y, im in grp:
-            c.paste(im, (x, 44)); d.text((x + 8, 2), '#%d  y%d' % (p, y), fill='red', font=f40); x += W + 20
-        c.save(os.path.join(rd, 'pages_%03d.jpg' % (k // 3 + 1)), quality=82)
-    CW, CH, cols, per = 330, 230, 6, 30
+            c.paste(im, (x, 44)); d.text((x + 6, 2), '#%d y%d' % (p, y), fill='red', font=f40); x += w2 + 12
+        c.save(os.path.join(rd, 'overview_%02d.jpg' % (k // 8 + 1)), quality=80)
+    CW, CH, cols, per = 280, 200, 7, 42
     f20 = ImageFont.load_default(size=20)
     for s0 in range(0, len(cands), per):
         grp = cands[s0:s0 + per]; rows = (len(grp) + cols - 1) // cols

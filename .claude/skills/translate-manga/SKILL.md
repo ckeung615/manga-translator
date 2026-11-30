@@ -13,23 +13,39 @@ Work dir: `$SCRATCH/<slug>` (use the session scratchpad). Run all commands from 
 ## 0. Setup (once per session)
 ```
 pip install -q -r requirements.txt
+command -v tesseract >/dev/null || apt-get install -y tesseract-ocr || (apt-get update && apt-get install -y tesseract-ocr)
 fc-list :lang=zh | grep -q . || apt-get install -y fonts-wqy-zenhei
 ```
 If the site or its image CDN is blocked by the network policy (curl `CONNECT tunnel failed, 403`),
 add the exact host(s) to the environment allowlist (get_environment → update_environment), then retry.
+
+## Fast path (aim: a few minutes per chapter)
+Run these back to back, then do the reading:
+```
+python3 -m mt.fetch <url> <wd> && python3 -m mt.detect <wd>
+python3 -m mt.scan <wd>     # run in the background while you read; lists English text outside bubbles
+```
+1. Read `review/bubbles_NN.jpg` (each candidate labelled `id (pPAGE yY)`). This is the dialogue.
+   Write translations straight into `<wd>/translations.json` as you go (append after every sheet),
+   so nothing is lost when old images leave context. Skip ids with no English (art).
+2. Read `review/overview_NN.jpg` (low-res strips) only to spot big text outside bubbles
+   (titles, glowing narration, dark bubbles). Use the `mt.scan` output for their rects; only open
+   `mt.ruler` when scan missed one.
+3. If chapters N and N±1 of the same series look identical (same scenes), say so to the user:
+   scan groups sometimes number the same raw chapter differently.
+4. `python3 -m mt.render <wd> <out.html> && python3 -m mt.qa <wd>` — QA prints the bubbles that still
+   have leftover ink and writes `review/qa.jpg` with only those plus every manual op. Look at that
+   one image, fix (`hard_clean`, a `manual` op, or a shorter translation), re-render once. Done.
+
+Do NOT make your own per-page QA strips; `mt.qa` replaces that.
 
 ## 1. Download
 `python3 -m mt.fetch <url> <wd>` — saves `img/NNN.*` and `meta.json`. Check the count looks right
 (first/last images are often scan-group ads; leave them alone).
 
 ## 2. Detect + review sheets
-`python3 -m mt.detect <wd>` — writes `review/pages_NN.jpg` (3 pages side-by-side, labelled `#page`)
-and `review/bubbles_NN.jpg` (each candidate bubble labelled `id (pPAGE)`).
-
-1. Read every `pages_NN.jpg` in order to understand the story, who speaks, names, and to notice
-   text that is NOT in a white bubble (narration over art, glowing text, dark bubbles).
-   Images get evicted from context after ~20 reads: write notes to `<wd>/notes.txt` as you go.
-2. Read every `bubbles_NN.jpg`. Ignore ids that contain no English text (art false positives).
+`python3 -m mt.detect <wd>` — writes `review/overview_NN.jpg` (low-res strips, `#page yY`) and
+`review/bubbles_NN.jpg` (each candidate bubble labelled `id (pPAGE yY)`). See the fast path above.
 
 ## 3. Write `<wd>/translations.json`
 Format is documented at the top of `mt/render.py`. Key rules:
@@ -46,8 +62,7 @@ Format is documented at the top of `mt/render.py`. Key rules:
 
 ## 4. Render and check
 `python3 -m mt.render <wd> <output.html>` — also writes `<wd>/out/NNN.jpg`.
-Make QA strips of the translated pages (5 pages side by side) and look at ALL pages that had text.
-Fix: leftover English, text overflowing the bubble, wrong bubble split, unreadable colour. Re-render.
+Then `python3 -m mt.qa <wd>` and look at `review/qa.jpg` only. Fix and re-render once.
 
 ## 5. Deliver
 Copy the HTML to the user-visible working directory as `<作品名>_第N話_中文.html` and send it with

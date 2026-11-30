@@ -178,11 +178,13 @@ class Renderer:
 
     def draw(self, font):
         pil = Image.fromarray(cv2.cvtColor(self.img, cv2.COLOR_BGR2RGB)); d = ImageDraw.Draw(pil)
+        self.text_boxes = []
         for t in self.tasks:
             f = ImageFont.truetype(font, t['s']); lh = t['s'] * 1.18
             y = t['y'] - lh * len(t['L']) / 2
             for l in t['L']:
                 w = d.textlength(l, font=f)
+                self.text_boxes.append([int(t['x'] - w / 2) - 4, int(y) - 4, int(t['x'] + w / 2) + 4, int(y + lh) + 4])
                 kw = dict(font=f, fill=t['col'])
                 if t['stroke']:
                     kw.update(stroke_width=max(2, t['s'] // 12), stroke_fill=t['stroke'])
@@ -224,6 +226,8 @@ def main(wd, out_html=None):
     for k, (o, h) in enumerate(r.offs):
         p = pil.crop((0, o, pil.width, o + h)); pages.append(p)
         p.save(os.path.join(od, '%03d.jpg' % (k + 1)), quality=88)
+    from .common import jsave
+    jsave(r.text_boxes, os.path.join(od, 'text_boxes.json'))
     title = tr.get('title') or meta.get('title', 'Translated')
     out_html = out_html or os.path.join(wd, 'translated.html')
     build_html(pages, title, out_html)
