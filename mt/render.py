@@ -14,6 +14,7 @@ reads <workdir>/translations.json:
      "fill": "#0a0608", "text": "呢個就係……", "color": "#ffffff", "stroke": "#aa4600", "size": 80},
     {"op": "erase_bright", "page": 99, "rect": [...], "threshold": 200, "text": "...", "size": 140,
      "color": "#ffffff", "stroke": "#002840"},
+    {"op": "erase_dark", "page": 15, "rect": [...], "threshold": 110, "text": "...", "color": "#1e2c3c"},
     {"op": "bubble", "page": 57, "rect": [...], "text": "啊啊啊！", "size": 110},  # draw a fresh white oval bubble
     {"op": "flatten", "page": 10, "rect": [...]}                                  # smooth away ghost text in a gradient
   ]
@@ -163,6 +164,11 @@ class Renderer:
         elif op == 'erase_bright':
             t = m.get('threshold', 200)
             mk = ((reg[:, :, 0] > t) & (reg[:, :, 1] > t) & (reg[:, :, 2] > t)).astype(np.uint8)
+            mk = cv2.dilate(mk, np.ones((7, 7), np.uint8))
+            img[y0:y1, x0:x1] = cv2.inpaint(reg, mk * 255, 6, cv2.INPAINT_TELEA)
+        elif op == 'erase_dark':
+            t = m.get('threshold', 110)
+            mk = (cv2.cvtColor(reg, cv2.COLOR_BGR2GRAY) < t).astype(np.uint8)
             mk = cv2.dilate(mk, np.ones((7, 7), np.uint8))
             img[y0:y1, x0:x1] = cv2.inpaint(reg, mk * 255, 6, cv2.INPAINT_TELEA)
         elif op == 'bubble':
