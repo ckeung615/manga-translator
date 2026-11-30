@@ -5,7 +5,7 @@ Outputs in <workdir>:
   big.png            all pages stitched vertically (same width)
   offs.json          [y_offset, height] per page
   cands.json         bubble candidates: id, box [x0,y0,x1,y1], page
-  review/pages_NN.jpg  3 pages side by side, labelled #page (to read story/context)
+  review/pages_NNN.jpg  3 fixed-height segments side by side, labelled '#page yOFFSET'
   review/bubbles_NN.jpg  bubble crops labelled "id (pPAGE)"
 """
 import sys, os, glob
@@ -77,14 +77,20 @@ def sheets(wd, ims, offs, cands):
     for f in glob.glob(os.path.join(rd, '*.jpg')):
         os.remove(f)
     f40 = ImageFont.load_default(size=36)
-    for k in range(0, len(ims), 3):
-        grp = ims[k:k + 3]; W = grp[0].width
-        c = Image.new('RGB', (W * len(grp) + 20 * (len(grp) - 1), max(i.height for i in grp) + 44), 'white')
-        d = ImageDraw.Draw(c); x = 0
-        for j, im in enumerate(grp):
-            c.paste(im, (x, 44)); d.text((x + 8, 2), '#%d' % (k + j + 1), fill='red', font=f40); x += W + 20
-        c.save(os.path.join(rd, 'pages_%02d.jpg' % (k // 3 + 1)), quality=82)
     big = Image.open(os.path.join(wd, 'big.png'))
+    W = big.width; seg = int(W * 1.6)
+    # split the whole chapter into fixed-height segments so long webtoon pages stay readable
+    segs = []
+    for p, (o, h) in enumerate(offs, 1):
+        for y in range(0, h, seg):
+            segs.append((p, y, big.crop((0, o + y, W, o + min(h, y + seg)))))
+    for k in range(0, len(segs), 3):
+        grp = segs[k:k + 3]
+        c = Image.new('RGB', (W * len(grp) + 20 * (len(grp) - 1), seg + 44), 'white')
+        d = ImageDraw.Draw(c); x = 0
+        for p, y, im in grp:
+            c.paste(im, (x, 44)); d.text((x + 8, 2), '#%d  y%d' % (p, y), fill='red', font=f40); x += W + 20
+        c.save(os.path.join(rd, 'pages_%03d.jpg' % (k // 3 + 1)), quality=82)
     CW, CH, cols, per = 330, 230, 6, 30
     f20 = ImageFont.load_default(size=20)
     for s0 in range(0, len(cands), per):
@@ -96,7 +102,7 @@ def sheets(wd, ims, offs, cands):
             cr.thumbnail((CW - 8, CH - 30))
             cx, cy = (k % cols) * CW, (k // cols) * CH
             sh.paste(cr, (cx + 4, cy + 28))
-            d.text((cx + 4, cy + 2), '%d (p%d)' % (c['id'], c['page']), fill='yellow', font=f20)
+            d.text((cx + 4, cy + 2), '%d (p%d y%d)' % (c['id'], c['page'], y0 - offs[c['page'] - 1][0]), fill='yellow', font=f20)
         sh.save(os.path.join(rd, 'bubbles_%02d.jpg' % (s0 // per + 1)), quality=85)
 
 def main(wd):

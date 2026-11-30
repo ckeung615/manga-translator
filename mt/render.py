@@ -6,6 +6,9 @@ reads <workdir>/translations.json:
   "bubbles": {"12": "一句", "13": ["上面泡泡", "下面泡泡"]},   # candidate id -> text (list = several
                                                              #   text blocks stacked top-to-bottom in one bubble)
   "sfx": [12, 40],                                           # ids drawn big & bold (shouts, sound effects)
+  "hard_clean": [81],                                        # ids whose English left blurry/grey ghosts
+                                                             # (shadowed lettering): flatten the interior
+  # any text may contain "\n" to force line breaks
   "manual": [                                                # text that is not inside a white bubble
     {"op": "cover",  "page": 96, "rect": [200,0,650,180], "shape": "rect|round|ellipse",
      "fill": "#0a0608", "text": "呢個就係……", "color": "#ffffff", "stroke": "#aa4600", "size": 80},
@@ -38,6 +41,10 @@ def wrap(t, n):
     return lines
 
 def fit(text, rw, rh, cap, minsize):
+    if '\n' in text:
+        L = text.split('\n')
+        s = int(min(cap, rw / max(len(l) for l in L), rh / (len(L) * 1.18)))
+        return max(s, minsize), L
     for s in range(cap, minsize - 1, -1):
         L = wrap(text, max(1, int(rw // s)))
         k = len(L)
@@ -66,7 +73,7 @@ class Renderer:
         self.scale = self.img.shape[1] / 800.0
         self.tasks = []
 
-    def bubble(self, cid, texts, sfx):
+    def bubble(self, cid, texts, sfx, hard=False):
         img, gray, sc = self.img, self.gray, self.scale
         x0, y0, x1, y1 = self.cands[cid]['box']
         g = gray[y0:y1, x0:x1]
@@ -99,7 +106,14 @@ class Renderer:
         med = cv2.medianBlur(out, 21)
         inner = cv2.erode(full, np.ones((9, 9), np.uint8)) > 0
         sel = inner & (np.abs(out.astype(int) - med.astype(int)).max(2) > 18)
-        out[sel] = med[sel]; img[y0:y1, x0:x1] = out
+        out[sel] = med[sel]
+        if hard:  # blurred/shadowed lettering: flatten every row of the bubble interior to its median colour
+            for r in np.nonzero(inner.any(1))[0]:
+                cols_r = np.nonzero(inner[r])[0]
+                med_r = np.median(out[r, cols_r], axis=0)
+                dev = np.abs(out[r, cols_r].astype(int) - med_r).max(1) > 10
+                out[r, cols_r[dev]] = med_r
+        img[y0:y1, x0:x1] = out
         rows = np.nonzero(holes.any(1))[0]
         groups = [rows]
         if len(texts) > 1:
@@ -196,11 +210,12 @@ def main(wd, out_html=None):
     meta = jload(os.path.join(wd, 'meta.json')) if os.path.exists(os.path.join(wd, 'meta.json')) else {}
     r = Renderer(wd)
     sfx = set(int(x) for x in tr.get('sfx', []))
+    hard = set(int(x) for x in tr.get('hard_clean', []))
     for k, v in tr.get('bubbles', {}).items():
         cid = int(k)
         if cid not in r.cands:
             print('warning: unknown bubble id', cid); continue
-        r.bubble(cid, [v] if isinstance(v, str) else v, cid in sfx)
+        r.bubble(cid, [v] if isinstance(v, str) else v, cid in sfx, cid in hard)
     for m in tr.get('manual', []):
         r.manual(m)
     pil = r.draw(find_font())
