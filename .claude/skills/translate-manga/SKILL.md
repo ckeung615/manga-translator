@@ -1,12 +1,13 @@
 ---
 name: translate-manga
-description: Translate the dialogue in a web manga/manhwa chapter into Cantonese-style Traditional Chinese directly on the images, and return one self-contained HTML file. Use when the user pastes a chapter link and asks to translate it (e.g. "翻譯呢話", "/translate-manga <url>").
+description: Translate the dialogue in a web manga/manhwa chapter into standard written Traditional Chinese directly on the images, and return one self-contained HTML file. Use when the user pastes a chapter link and asks to translate it (e.g. "翻譯呢話", "/translate-manga <url>").
 ---
 
 # Translate a manga chapter (link → translated HTML)
 
-The user is a Hong Kong Cantonese speaker. Reply to them in Cantonese. Translations use
-written Cantonese (佢哋、喺、嘅、咗、唔、冇) in Traditional Chinese, natural spoken tone.
+The user is a Hong Kong Cantonese speaker. Reply to them in Cantonese, but TRANSLATE into
+standard written Chinese (書面語) in Traditional characters — NOT Cantonese (no 佢哋、喺、嘅、咗、唔、冇).
+Natural, fluent novel/manhwa style, e.g. 「他們究竟在哪裡？」「不准後退！」.
 
 Work dir: `$SCRATCH/<slug>` (use the session scratchpad). Run all commands from the repo root.
 

@@ -1,6 +1,6 @@
 # manga-translator
 
-Tool for translating web-comic chapters into Cantonese Traditional Chinese, typeset directly on the
+Tool for translating web-comic chapters into standard written Traditional Chinese (書面語), typeset directly on the
 images, output as one self-contained HTML file.
 
 The owner speaks Cantonese (Hong Kong); always reply in Cantonese. When they paste a chapter link,

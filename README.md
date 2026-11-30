@@ -1,6 +1,6 @@
 # 漫畫對白翻譯工具（manga-translator）
 
-將網上漫畫（例如 kingofshojo.com）一話入面嘅英文對白，直接改成廣東話中文，
+將網上漫畫（例如 kingofshojo.com）一話入面嘅英文對白，直接改成書面語繁體中文，
 輸出一個可以直接打開嘅 HTML 檔。
 
 ## 點用
