@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 work/
+
+# Translated chapter outputs (large, contain downloaded comic images)
+*_中文.html
+translated.html
