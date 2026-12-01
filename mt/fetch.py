@@ -21,22 +21,32 @@ def main(url, wd):
     src = open(page, encoding='utf-8', errors='replace').read()
     title = re.search(r'<title>(.*?)</title>', src, re.S)
     title = html.unescape(title.group(1).strip()) if title else urlparse(url).path.strip('/')
-    urls = []
+    urls = []   # (url, tag)
     for tag in re.findall(r'<img\b[^>]*>', src, re.I):
         for attr in ('data-src', 'data-lazy-src', 'data-original', 'src'):
             m = re.search(attr + r'\s*=\s*["\']([^"\']+)["\']', tag, re.I)
             if m and not m.group(1).startswith('data:'):
-                urls.append(urljoin(url, html.unescape(m.group(1).strip())))
+                urls.append((urljoin(url, html.unescape(m.group(1).strip())), tag))
                 break
-    urls = [u for u in urls if re.search(r'\.(jpe?g|png|webp|avif)(\?|$)', u, re.I)]
-    # chapter images share one directory; keep the most common directory, in page order
-    dirs = collections.Counter(u.rsplit('/', 1)[0] for u in urls)
-    if not dirs:
+    urls = [(u, t) for u, t in urls if re.search(r'\.(jpe?g|png|webp|avif)(\?|$)', u, re.I)]
+    if not urls:
         raise SystemExit('No images found on page')
+    def attr_int(tag, name):
+        m = re.search(name + r'\s*=\s*["\']?(\d+)', tag, re.I)
+        return int(m.group(1)) if m else 0
+    # 1) chapter pages marked in alt text or with page-sized height attributes
+    marked = [u for u, t in urls if re.search(r'alt\s*=\s*["\'][^"\']*(halaman|page|chapter|ch\.)', t, re.I)
+              or attr_int(t, 'height') >= 800]
+    # 2) otherwise: chapter images share one directory; keep the most common directory
+    dirs = collections.Counter(u.rsplit('/', 1)[0] for u, _ in urls)
     top = dirs.most_common(1)[0][0]
+    same_dir = [u for u, _ in urls if u.rsplit('/', 1)[0] == top]
+    chosen = marked if len(marked) >= 3 and len(marked) > len(same_dir) else same_dir
+    if chosen is marked:
+        top = urlparse(chosen[0]).netloc + ' (page-marked images)'
     seen, imgs = set(), []
-    for u in urls:
-        if u.rsplit('/', 1)[0] == top and u not in seen:
+    for u in chosen:
+        if u not in seen:
             seen.add(u); imgs.append(u)
     print(f'{len(imgs)} images from {top}')
     def dl(a):
