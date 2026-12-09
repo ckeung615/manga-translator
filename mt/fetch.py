@@ -29,6 +29,16 @@ def main(url, wd):
                 urls.append((urljoin(url, html.unescape(m.group(1).strip())), tag))
                 break
     urls = [(u, t) for u, t in urls if re.search(r'\.(jpe?g|png|webp|avif)(\?|$)', u, re.I)]
+    # MangaReader WordPress theme: images listed in ts_reader.run({... "sources":[{"images":[...]}]})
+    m = re.search(r'ts_reader\.run\((\{.*?\})\);', src, re.S)
+    if m:
+        try:
+            import json as _json
+            ims = _json.loads(m.group(1))['sources'][0]['images']
+            if len(ims) >= 3:
+                urls = [(u, 'alt="page" height="9999"') for u in ims]
+        except Exception as e:
+            print('ts_reader parse failed:', e)
     if not urls:
         raise SystemExit('No images found on page')
     def attr_int(tag, name):
