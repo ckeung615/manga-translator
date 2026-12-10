@@ -11,7 +11,9 @@ Steps (do not ask the user anything; nobody is watching):
    A job whose `url` is a series catalog page has `from`/`to`: first expand it with
    `python3 -m mt.catalog <url> <from> <to>` into one new `jobs` doc per chapter (status queued),
    then mark the catalog job done with note "已拆成 N 話" (and list missing chapters in the note).
-2. Process jobs oldest first, at most 4 per run. For each job:
+2. Process ONLY ONE chapter job per run (the oldest queued one) — the user wants multi-chapter
+   requests spread out at one chapter per hour. (A single chapter added alone is translated at once
+   by the main Claude session via the page's comment wake-up.) For each job:
    a. `update` it to {status: "working", note: "翻譯緊"} (pin if_version).
    b. Any series/site may appear. If the site's host is blocked by the network (curl 403 "CONNECT
       tunnel failed") this session cannot change the allowlist: mark the job failed with note
