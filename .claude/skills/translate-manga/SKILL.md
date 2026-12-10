@@ -71,6 +71,11 @@ Format is documented at the top of `mt/render.py`. Key rules:
   (stacked top-to-bottom), give a list with one string per balloon, top first.
 - A sentence split across several bubbles: translate each part so it reads naturally in order.
 - `sfx`: ids of shout / sound-effect bubbles (big bold text, e.g. 啊啊啊！ 咳！).
+- Works for ANY series, not one in particular. Per series:
+  * Chinese series title: search `https://www.webtoons.com/zh-hant/search?keyword=<English or Korean
+    title>`; if an official 繁中 title exists use it, else translate the title naturally.
+  * Names file `names/<series-slug>.json` (same format as names/star-embracing-swordmaster.json).
+    Create it the first time a series is translated; add every new name as you go; commit + push it.
 - Character / place names: if `names/<series-slug>.json` exists, ALWAYS use its `zh` names (official
   LINE WEBTOON 繁中 names where `official: true`). New names: check the official Traditional Chinese
   edition on LINE WEBTOON (www.webtoons.com/zh-hant, images on webtoon-phinf.pstatic.net) by running
