@@ -24,5 +24,9 @@ Steps (do not ask the user anything; nobody is watching):
    e. `set` chapters/<slug> (slug = `<series-slug>-<n>`, e.g. `star-embracing-swordmaster-150`) with
       series (the series' Chinese title — official LINE WEBTOON 繁中 title if it exists, see SKILL.md;
       use the SAME string for every chapter of a series so the shelf groups them), num, title ("<series> 第N話"), url, created (Date.now ms), pages.
+   e2. Series cover (once per series): if `series/<seriesId>` has no `cover`, find the series'
+      catalog page (the job's catalog url, or the "all chapters"/series link on the chapter page),
+      `python3 -m mt.catalog <catalog_url> --cover output/covers/<seriesId>.jpg`, upload it as an asset,
+      and `set` series/<seriesId> {name: <series>, cover: <asset id>, catalog: <catalog_url>}.
    f. `update` the job: {status: "done", chapterId, title, note: "<一句廣東話：有咩唔完美>"}.
 3. Commit nothing unless the tool code changed; if `names/*.json` gained names, commit and push them.

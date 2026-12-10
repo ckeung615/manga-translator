@@ -1,6 +1,7 @@
 """Turn a series catalog page (list of all chapters) into chapter URLs.
 
 usage: python3 -m mt.catalog <catalog_url> <from> [<to>]
+       python3 -m mt.catalog <catalog_url> --cover <out.jpg>   (download the series cover)
 Prints one chapter URL per line, in chapter order, for chapters from..to (inclusive).
 Works on WordPress manga themes (kingofshojo, lagoonscans, ...) and any page whose chapter
 links end in '...chapter-<n>/' or '.../chapter/<n>'.
@@ -21,7 +22,21 @@ def chapters(url):
             found.setdefault(n, u.split('#')[0])
     return found
 
+def cover(url, out):
+    """Download the series cover shown on a catalog page (og:image or the .thumb image) to `out`."""
+    src = subprocess.run(['curl', '-sSL', '--fail', '-A', UA, url], capture_output=True, text=True, check=True).stdout
+    m = (re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)', src)
+         or re.search(r'class="thumb"[^>]*>\s*<img[^>]+src=["\']([^"\']+)', src))
+    if not m:
+        sys.exit('No cover image found on catalog page')
+    img = html.unescape(m.group(1))
+    img = re.sub(r'^https?://i\d\.wp\.com/', 'https://', img).split('?')[0]   # drop Jetpack CDN proxy
+    subprocess.run(['curl', '-sSL', '--fail', '-A', UA, '-e', url, '-o', out, img], check=True)
+    print('COVER', out, img)
+
 def main(url, a, b=None):
+    if a == '--cover':
+        return cover(url, b)
     a = float(a); b = float(b) if b else a
     found = chapters(url)
     if not found:
