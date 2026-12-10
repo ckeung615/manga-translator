@@ -21,7 +21,8 @@ If the site or its image CDN is blocked by the network policy (curl `CONNECT tun
 add the exact host(s) to the environment allowlist (get_environment → update_environment), then retry.
 
 ## Batch mode (default — use this even for one link)
-The user may paste one link, several links, or one link plus a range ("149到152", "149-152").
+The user may paste one link, several links, one link plus a range ("149到152", "149-152"), or a
+series CATALOG page (e.g. https://kingofshojo.com/manga/<series>/) plus a range ("140到145").
 Do NOT ask questions; work through every chapter and deliver each as soon as it is done.
 1. `python3 -m mt.batch $SCRATCH/batch <url> [<url> ...]` (or `<url> --to 152` for a range).
    Lines: `READY <slug> <wd> ...` per chapter, `FAIL <url> <reason>` (blocked site → allowlist the

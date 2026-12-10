@@ -4,6 +4,7 @@ straight to reading. Accepts full URLs and/or a chapter range on a URL.
 usage:
   python3 -m mt.batch <scratch_dir> <url> [<url> ...]
   python3 -m mt.batch <scratch_dir> "https://lagoonscans.com/star-embracing-swordmaster-chapter-149/" --to 152
+  python3 -m mt.batch <scratch_dir> "https://kingofshojo.com/manga/star-embracing-swordmaster/" --from 140 --to 145
 Writes <scratch_dir>/<slug>/ for each chapter and prints one line per chapter:
   READY <slug> <workdir> <pages> pages <bubbles> bubbles   or   FAIL <url> <reason>
 """
@@ -29,7 +30,19 @@ def main(argv):
     to = None
     if '--to' in rest:
         i = rest.index('--to'); to = rest[i + 1]; rest = rest[:i] + rest[i + 2:]
-    urls = expand(rest, to)
+    frm = None
+    if '--from' in rest:
+        i = rest.index('--from'); frm = rest[i + 1]; rest = rest[:i] + rest[i + 2:]
+    if len(rest) == 1 and re.search(r'/(manga|comics?|komik|series)/[^/]+/?$', rest[0]):
+        # catalog page: pick chapters frm..to from its list
+        from .catalog import chapters
+        found = chapters(rest[0]); a = float(frm or to or 0); b = float(to or frm or 0)
+        urls = [found[n] for n in sorted(found) if a <= n <= b]
+        for x in range(int(a), int(b) + 1):
+            if float(x) not in found:
+                print('FAIL', f'{rest[0]} 第{x}話', 'not in catalog (not published yet?)', flush=True)
+    else:
+        urls = expand(rest, to)
     scans = []
     for u in urls:
         wd = os.path.join(root, slug(u)); os.makedirs(wd, exist_ok=True)

@@ -2,12 +2,15 @@
 
 Bookshelf artifact: https://claude.ai/artifact/T7dFt1fTBMM3RK6VgUL7nQ
 Database collections:
-- `jobs/<id>`: {url, status: queued|working|done|failed, note, created, title?, chapterId?}
+- `jobs/<id>`: {url, from?, to?, status: queued|working|done|failed, note, created, title?, chapterId?}
 - `chapters/<chapterId>`: {series, num, title, url, created (ms), pages: [asset ids in reading order]}
 
 Steps (do not ask the user anything; nobody is watching):
 1. `ArtifactData` query `jobs` where status == "queued" (and status == "working" with `created`
    older than 3 hours — a previous run died). If none: stop immediately, no other work.
+   A job whose `url` is a series catalog page has `from`/`to`: first expand it with
+   `python3 -m mt.catalog <url> <from> <to>` into one new `jobs` doc per chapter (status queued),
+   then mark the catalog job done with note "已拆成 N 話" (and list missing chapters in the note).
 2. Process jobs oldest first, at most 4 per run. For each job:
    a. `update` it to {status: "working", note: "翻譯緊"} (pin if_version).
    b. Follow `.claude/skills/translate-manga/SKILL.md` for that one URL (batch mode, names file,
