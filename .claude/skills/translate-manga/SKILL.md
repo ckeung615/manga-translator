@@ -1,6 +1,6 @@
 ---
 name: translate-manga
-description: Translate the dialogue in a web manga/manhwa chapter into standard written Traditional Chinese directly on the images, and return one self-contained HTML file. Use when the user pastes a chapter link and asks to translate it (e.g. "翻譯呢話", "/translate-manga <url>").
+description: (Accepts one or several chapter links, or a link plus a range like '149-152'.) Translate the dialogue in a web manga/manhwa chapter into standard written Traditional Chinese directly on the images, and return one self-contained HTML file. Use when the user pastes a chapter link and asks to translate it (e.g. "翻譯呢話", "/translate-manga <url>").
 ---
 
 # Translate a manga chapter (link → translated HTML)
@@ -19,6 +19,22 @@ fc-list :lang=zh | grep -q . || apt-get install -y fonts-wqy-zenhei
 ```
 If the site or its image CDN is blocked by the network policy (curl `CONNECT tunnel failed, 403`),
 add the exact host(s) to the environment allowlist (get_environment → update_environment), then retry.
+
+## Batch mode (default — use this even for one link)
+The user may paste one link, several links, or one link plus a range ("149到152", "149-152").
+Do NOT ask questions; work through every chapter and deliver each as soon as it is done.
+1. `python3 -m mt.batch $SCRATCH/batch <url> [<url> ...]` (or `<url> --to 152` for a range).
+   Lines: `READY <slug> <wd> ...` per chapter, `FAIL <url> <reason>` (blocked site → allowlist the
+   host via get_environment/update_environment and rerun that URL; 404 → tell the user it is not out
+   yet; Cloudflare "Just a moment" → tell the user it cannot be downloaded, suggest kingofshojo/lagoonscans).
+   It waits for the off-bubble scans at the end (`SCAN DONE`); start reading as soon as READY appears
+   (run it in the background).
+2. For each READY chapter in order: follow steps 1–3 of the fast path below (bubble sheets → write
+   translations.json; then `<wd>/scan.txt` for text outside bubbles → `manual` ops).
+3. `python3 -m mt.finish <wd> "<作品名>_第N話_中文"` → prints `OUTPUT <path>`. Look at `review/qa.jpg`
+   once, fix, rerun finish once. Send the OUTPUT file with SendUserFile right away, then go to the
+   next chapter.
+4. At the end, one short Cantonese summary per chapter (what happened, anything imperfect).
 
 ## Fast path (aim: a few minutes per chapter)
 Run these back to back, then do the reading:

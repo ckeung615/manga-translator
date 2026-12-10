@@ -5,10 +5,12 @@
 
 ## 點用
 1. 喺 claude.ai/code 開一個新 session，揀呢個 repo。
-2. 貼條漫畫連結，例如：
-   `/translate-manga https://kingofshojo.com/star-embracing-swordmaster-chapter-149/`
-   或者直接講「幫我翻譯呢話 <連結>」。
-3. 等 Claude 做完，佢會俾返一個 `.html` 檔，用瀏覽器打開就睇得。
+2. 貼連結，可以一條、幾條，或者一條加範圍：
+   - `/translate-manga https://lagoonscans.com/star-embracing-swordmaster-chapter-149/`
+   - `/translate-manga <連結1> <連結2> <連結3>`
+   - `/translate-manga https://lagoonscans.com/star-embracing-swordmaster-chapter-149/ 149-152`
+3. 唔使理佢，每做完一話就會即刻傳個 HTML 俾你，全部做完會有簡短總結。
+
 
 ## 注意
 - 第一次用新網站，Claude 可能要你批准開放嗰個網站嘅網絡權限。
