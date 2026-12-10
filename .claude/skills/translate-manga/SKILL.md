@@ -71,11 +71,18 @@ Format is documented at the top of `mt/render.py`. Key rules:
   (stacked top-to-bottom), give a list with one string per balloon, top first.
 - A sentence split across several bubbles: translate each part so it reads naturally in order.
 - `sfx`: ids of shout / sound-effect bubbles (big bold text, e.g. 啊啊啊！ 咳！).
-- Works for ANY series, not one in particular. Per series:
-  * Chinese series title: search `https://www.webtoons.com/zh-hant/search?keyword=<English or Korean
-    title>`; if an official 繁中 title exists use it, else translate the title naturally.
-  * Names file `names/<series-slug>.json` (same format as names/star-embracing-swordmaster.json).
-    Create it the first time a series is translated; add every new name as you go; commit + push it.
+- Works for ANY series. NEW SERIES (no `names/<series-slug>.json` yet) — do this BEFORE translating:
+  1. Official title: `python3 -m mt.webtoon search "<English title>"` (official = not /canvas/).
+     The 繁中 edition usually has the SAME url slug under /zh-hant/; find it with
+     `python3 -m mt.webtoon search "<Chinese guess>"` or WebSearch "<English title> webtoons.com zh-hant".
+     Use the 繁中 title if it exists, else the English official title, else translate.
+  2. Official names: `python3 -m mt.webtoon episode zh-hant <title_no> <ep> $SCRATCH/wt-<slug>-<ep>` for
+     episodes 1–3 (main cast) and one recent free episode near the chapter being translated; read
+     only the bubble sheets, note every name (people, places, houses, skills). Max ~4 episodes.
+  3. Write `names/<series-slug>.json` with `series.zh` and the names (`official: true` for ones seen
+     in the 繁中 edition; others translated, `official: false`). Commit + push; in the worker, also
+     republish it to the bookshelf `tool/` path.
+  If the series is not on LINE WEBTOON at all, say so in names file `_note` and translate names.
 - Character / place names: if `names/<series-slug>.json` exists, ALWAYS use its `zh` names (official
   LINE WEBTOON 繁中 names where `official: true`). New names: check the official Traditional Chinese
   edition on LINE WEBTOON (www.webtoons.com/zh-hant, images on webtoon-phinf.pstatic.net) by running

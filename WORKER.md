@@ -18,6 +18,8 @@ Steps (do not ask the user anything; nobody is watching):
    b. Any series/site may appear. If the site's host is blocked by the network (curl 403 "CONNECT
       tunnel failed") this session cannot change the allowlist: mark the job failed with note
       "網站未開放：<host>，請叫 Claude 喺對話加入允許名單" and continue.
+   b1. NEW series (no names/<series-slug>.json): first do the "NEW SERIES" steps in SKILL.md
+       (official title + names from LINE WEBTOON), then translate.
    b2. Follow `.claude/skills/translate-manga/SKILL.md` for that one URL (batch mode, names file,
       書面語). If download fails: update {status: "failed", note: "<原因，用廣東話一句>"} and continue.
    c. `python3 -m mt.finish <wd> "<作品名>_第N話_中文"`, then `python3 -m mt.shelf <wd>`.
