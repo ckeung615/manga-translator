@@ -54,7 +54,11 @@ Format is documented at the top of `mt/render.py`. Key rules:
   (stacked top-to-bottom), give a list with one string per balloon, top first.
 - A sentence split across several bubbles: translate each part so it reads naturally in order.
 - `sfx`: ids of shout / sound-effect bubbles (big bold text, e.g. 啊啊啊！ 咳！).
-- Keep names consistent across chapters; put transliterations in `notes.txt`.
+- Character / place names: if `names/<series-slug>.json` exists, ALWAYS use its `zh` names (official
+  LINE WEBTOON 繁中 names where `official: true`). New names: check the official Traditional Chinese
+  edition on LINE WEBTOON (www.webtoons.com/zh-hant, images on webtoon-phinf.pstatic.net) by running
+  `mt.detect` on an episode where the character appears and reading its bubble sheets; add them to the
+  file. If not found, transliterate and add with `official: false`.
 - Korean/hand-drawn SFX in the art: leave untouched.
 - Text not in a white bubble → `manual` ops. Use `python3 -m mt.ruler <wd> <page> [y0 y1]` to get
   page-relative coordinates, then pick: `cover` (dark bubble / text on plain dark background),

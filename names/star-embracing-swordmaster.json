@@ -1,0 +1,26 @@
+{
+ "_note": "官方譯名來源：LINE WEBTOON 繁中版《星耀劍士》(title_no=6014)。official=true 表示已喺官方版確認；false 表示官方版未見，暫用自譯。",
+ "series": {"zh": "星耀劍士", "official": true},
+ "names": [
+  {"en": "Vlad", "zh": "弗拉德", "official": true},
+  {"en": "Bayezid / Vayezid", "zh": "巴耶塞特", "official": true, "replaces": ["拜耶濟德"]},
+  {"en": "Josef / Joseph", "zh": "約瑟夫", "official": true},
+  {"en": "Gaidar / Gaithar", "zh": "蓋達爾", "official": true},
+  {"en": "Godin", "zh": "古丁", "official": true, "replaces": ["戈丁"]},
+  {"en": "Zygmund / Sigmund Gaidar", "zh": "齊格蒙德", "official": true},
+  {"en": "Jorge", "zh": "豪爾赫", "official": true},
+  {"en": "Alicia", "zh": "艾莉西亞", "official": true},
+  {"en": "Duncan", "zh": "鄧肯", "official": true},
+  {"en": "Schoarra", "zh": "修亞拉", "official": false},
+  {"en": "Peter", "zh": "彼得", "official": false},
+  {"en": "Istvan", "zh": "伊斯特萬", "official": false},
+  {"en": "Harold", "zh": "哈洛德", "official": false},
+  {"en": "Anatalas", "zh": "阿納塔拉斯", "official": false},
+  {"en": "Rutger / Rutiger", "zh": "魯提格", "official": false},
+  {"en": "Noir (horse)", "zh": "諾瓦爾", "official": false},
+  {"en": "Dragulia", "zh": "德古利亞", "official": false},
+  {"en": "Sturma", "zh": "斯圖爾瑪", "official": false},
+  {"en": "Deirmar", "zh": "戴爾馬", "official": false},
+  {"en": "Hajnal", "zh": "哈伊納爾", "official": false}
+ ]
+}
