@@ -1,17 +1,104 @@
 {
  "_note": "官方繁中版：LINE WEBTOON《男子漢》(title_no=3278，網址 a-mans-man)。official=true 係喺官方第274集睇到；其餘官方版未出到，暫用自譯。",
- "series": {"zh": "男子漢", "official": true},
+ "series": {
+  "zh": "男子漢",
+  "official": true
+ },
  "names": [
-  {"en": "Han (Mr. Han, protagonist) / Han Yuhyeon", "zh": "韓俞賢（韓主任）", "official": true},
-  {"en": "Yeontae-ri", "zh": "煙台里", "official": true},
-  {"en": "Yeontae business site", "zh": "煙台事業處", "official": false},
-  {"en": "Hansung (Electronics)", "zh": "漢星（漢星電子）", "official": true},
-  {"en": "village chief", "zh": "里長", "official": true},
-  {"en": "Pyo Manseok", "zh": "表萬石", "official": true},
-  {"en": "Jo Kijeong / Jo Gi Seong", "zh": "趙基正", "official": false},
-  {"en": "Kim Hogeol / Kim Ho Geol", "zh": "金浩傑", "official": false},
-  {"en": "Yoon Gichun (Part Leader Yoon)", "zh": "尹基春", "official": false},
-  {"en": "Yeo (Director)", "zh": "呂理事", "official": false},
-  {"en": "Kwon (Manager)", "zh": "權經理", "official": false}
+  {
+   "en": "Han (Mr. Han, protagonist) / Han Yuhyeon",
+   "zh": "韓俞賢（韓主任）",
+   "official": true
+  },
+  {
+   "en": "Yeontae-ri",
+   "zh": "煙台里",
+   "official": true
+  },
+  {
+   "en": "Yeontae business site",
+   "zh": "煙台事業處",
+   "official": false
+  },
+  {
+   "en": "Hansung (Electronics)",
+   "zh": "漢星（漢星電子）",
+   "official": true
+  },
+  {
+   "en": "village chief",
+   "zh": "里長",
+   "official": true
+  },
+  {
+   "en": "Pyo Manseok",
+   "zh": "表萬石",
+   "official": true
+  },
+  {
+   "en": "Jo Kijeong / Jo Gi Seong",
+   "zh": "趙基正",
+   "official": false
+  },
+  {
+   "en": "Kim Hogeol / Kim Ho Geol",
+   "zh": "金浩傑",
+   "official": false
+  },
+  {
+   "en": "Yoon Gichun (Part Leader Yoon)",
+   "zh": "尹基春",
+   "official": false
+  },
+  {
+   "en": "Yeo (Director)",
+   "zh": "呂理事",
+   "official": false
+  },
+  {
+   "en": "Kwon (Manager)",
+   "zh": "權經理",
+   "official": false
+  },
+  {
+   "en": "Shin Kyungsoo",
+   "zh": "申京洙",
+   "official": false
+  },
+  {
+   "en": "Kyungwook",
+   "zh": "京旭",
+   "official": false
+  },
+  {
+   "en": "Madam Hong",
+   "zh": "洪夫人",
+   "official": false
+  },
+  {
+   "en": "Kim Hyunmin (Director)",
+   "zh": "金賢敏理事",
+   "official": false
+  },
+  {
+   "en": "Go Junho (Managing Director Go)",
+   "zh": "高俊浩（高常務）",
+   "official": false
+  },
+  {
+   "en": "Jo Chanyoung",
+   "zh": "趙燦英",
+   "official": false
+  },
+  {
+   "en": "Vice Chairman Son",
+   "zh": "孫副會長",
+   "official": false
+  },
+  {
+   "en": "Mokpo business site",
+   "zh": "木浦事業處",
+   "official": false
+  }
  ]
 }
